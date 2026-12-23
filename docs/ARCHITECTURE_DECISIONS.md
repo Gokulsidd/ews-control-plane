@@ -71,8 +71,8 @@ Every significant architectural decision is recorded here with its **Context**, 
 - **Decision**: Store all living docs under `ews-control-plane/docs/` enforced by `AGENTS.md`. Author PostgreSQL-first Alembic migrations (`citext`, `pg_trgm`, `vector`, partial unique indexes) while keeping SQLAlchemy column variants compatible with `aiosqlite` for instant sub-second unit/API test runs alongside PostgreSQL `testcontainers` integration tests.
 - **Consequences**: Zero reliance on ephemeral chat memory; fast developer feedback loop plus full PostgreSQL production parity.
 
-## ADR-012: Unified Cross-Application Naming Convention (Backlog)
-- **Status**: Accepted — Tracked in Backlog (2026-12-23)
+## ADR-012: Unified Cross-Application Naming Convention
+- **Status**: Implemented (2026-12-23) — see [NAMING_CONVENTIONS.md](./NAMING_CONVENTIONS.md)
 - **Context**: Legacy frontend repos used inconsistent names (`EWS_Portal` Pascal/Snake, `ews-registration-admin` kebab-case) and mixed terminology (`Company` vs `Tenant` vs `Registration`, `Basic` vs `Bronze`).
 - **Decision**: Standardize all new code and planned repo/module renames on lowercase `kebab-case` (`ews-control-plane`, `ews-portal`, `ews-ops-console`), canonical DDD domain vocabulary (`Organization`, `Workspace`, `Deal`, `Quote`, `Subscription`, `EntitlementSnapshot`, `RegionCell`), `camelCase` JSON with `*Utc` and `*Minor` suffixes, and OpenAPI-driven contracts.
 - **Consequences**: Eliminates adapter translation drift across backend and frontends; existing folder renames (`EWS_Portal`, `ews-registration-admin`) are scheduled safely in backlog while all newly created modules adopt the convention immediately.

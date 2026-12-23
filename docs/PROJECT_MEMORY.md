@@ -24,7 +24,7 @@
 | 2026-12-23 | Enterprise Architecture Pivot | Decided to discard the legacy monolithic registration prototype and design a clean-slate Enterprise SaaS Control Plane (Dual-Motion PLG + Enterprise Quote-to-Cash, Subscription & Entitlement-First, Temporal Durable Workflows, NATS JetStream, Multi-Workspace Orgs + Customer Console). |
 | 2026-12-23 | Living Docs & Repo Structure | Established `ews-control-plane/docs/` (`PROJECT_MEMORY.md`, `PERSONAL_NOTES.md`, `ARCHITECTURE_DECISIONS.md`, `TECH_STACK_GUIDE.md`, `ARCHITECTURE_BLUEPRINT.md`) and `AGENTS.md`. |
 | 2026-12-23 | Phase 1 Complete & Verified | Built Python 3.12 Modular Monolith (`core/`, `audit_governance`, `organizations`, `identity_access`, `catalog_cpq`), Docker Compose, Alembic `0001`, Enterprise Seeder, OpenAPI 3.1 export (24 paths), and automated verification suite (7/7 tests passing, 0 ruff errors). |
-| 2026-12-23 | Cross-App Naming Convention Backlog | Recorded `ADR-012` and backlog item to unify repository & domain naming across `ews-control-plane`, `EWS_Portal` (`ews-portal`), and `ews-registration-admin` (`ews-ops-console`). |
+| 2026-12-23 | Backlog Complete (`ADR-012` & Frontend Cleanup) | Authored `docs/NAMING_CONVENTIONS.md`, standardized package names (`ews-portal`, `ews-ops-console`) & fast `build:check` scripts, synced OpenAPI 3.1 contract snapshots (`src/contracts/control-plane-openapi.json`) via `scripts/sync_frontend_contracts.py`, fixed silent `FieldErrorText` prop bugs (`billing-card.jsx`, `reject-dialog.jsx`), fixed sidebar badge count drift (`admin-shell.jsx`), updated `WORKSPACE_EXCLUDED_ROUTES`, added `/ops` root redirect, and removed 5 verified dead legacy files across both frontends. |
 | 2026-12-23 | Phase 2 Complete & Verified | Built `events_outbox` (NATS JetStream + Outbox Relay), `workspaces_fleet` (residency pinning, seat locks, `UnifiedDmsAdapter`/`XtOneDriveAdapter`/`MockDataPlaneAdapter`), `subscriptions_entitlements` (Ed25519 Capability JWTs, offline License Artifacts, DMS `tenant-resolve`), `onboarding_workflows` (PLG signup, 6-step Provisioning Saga with reverse-order compensations, Temporal worker, HMAC-verified Stripe webhooks), Alembic `0002`, and fresh conflict-free `EWS_Portal` `/signup` + `/console` modules (`10/10 pytest`, `0 ruff errors`, `35 OpenAPI paths`). |
 | 2026-12-23 | Git Separation & Branching | Checkpointed pre-existing frontend changes on `dev` (`ews-registration-admin`, pushed to `Gokulsidd/EWSRegistrationAdmin.git`) and `main` (`EWS_Portal`), cut feature branches (`feat/enterprise-control-plane-ops`, `feat/enterprise-control-plane-portal`), and initialized `ews-control-plane` Git repo on `main`. |
 | 2026-12-23 | Phase 4 Complete & Verified | Built `billing_finance` (Enterprise AR Invoices, DB-enforced Maker-Checker manual wire/PO reconciliation, unique active `transaction_ref`, S3/MinIO presigned receipt vault `core/storage.py`, Short-Payments, Credit Notes, ERP batch export, auto-provisioning on settlement), `SubscriptionLifecycleService` (stacked renewals, `GraceReadOnly` Ed25519 push, `Suspended` dunning sweep), Alembic `0004`, Ops `/ops/finance`, and Customer `/console` Invoices tab (`15/15 pytest`, `0 ruff errors`, `60 OpenAPI paths`). |
@@ -60,12 +60,12 @@
 
 ---
 
-## 6. Backlog — Cross-Application Naming Convention Standardization
-- **Status**: Planned Backlog (apply progressively as we rebuild frontend surfaces in Phases 2–4 and finalize repo naming before launch).
-- **Goal**: Establish one consistent naming standard across backend and all frontend apps:
-  - **Repositories / Apps**: Standardize on lowercase kebab-case `ews-*` naming (`ews-control-plane`, `ews-portal` [currently `EWS_Portal`], `ews-ops-console` [currently `ews-registration-admin`]).
-  - **Canonical Domain Vocabulary (1:1 Backend ↔ Frontend)**: `Organization`, `OrgDomain`, `Workspace`, `WorkspaceMembership`, `RegionCell`, `Deal`, `Quote`, `ApprovalGate`, `Subscription`, `EntitlementSnapshot`, `Invoice`, `Payment`, `CreditNote`. Retire legacy prototype terms (`Registration`, `XT Company`, `LicenseToken` for SaaS).
-  - **Code & API Conventions**: `kebab-case` routes and component filenames, `camelCase` JSON payloads, `*Utc` ISO-8601 timestamps, `*Minor` integer currency fields, `UPPER_SNAKE_CASE` error codes (`SEAT_LIMIT_REACHED`, `RESIDENCY_ZONE_MISMATCH`), and shared OpenAPI-generated client types.
+## 6. Completed Backlog — Cross-Application Naming Convention Standardization (`ADR-012`)
+- **Status**: **Completed (2026-12-23)** — Canonical specification documented in [NAMING_CONVENTIONS.md](./NAMING_CONVENTIONS.md).
+- **Implemented Across All 3 Repos**:
+  - Standardized package names (`ews-control-plane`, `ews-portal`, `ews-ops-console`), `build:check` scripts, `ews_cp_*` session keys, and `NEXT_PUBLIC_CONTROL_PLANE_API_URL` env var.
+  - Added automated OpenAPI 3.1 contract sync (`scripts/sync_frontend_contracts.py` → `src/contracts/control-plane-openapi.json` in both frontends).
+  - Removed 5 dead legacy frontend components (`AccountTypeStep`, `PlanStep`, `PlanSummary`, `RegistrationSuccess`, `post-approval-action-bar`) and resolved the audit defects (`FieldErrorText` `message` props, sidebar badge stage filter, `WORKSPACE_EXCLUDED_ROUTES`, `/ops` redirect).
 
 ## 7. Roadmap & Next Steps
 

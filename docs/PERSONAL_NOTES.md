@@ -136,3 +136,28 @@ python -m ews_control_plane.temporal_worker
 - `/ops/deals` — Enterprise Deals pipeline, persisted KYC activity log, and versioned CPQ Quote Builder (`src/components/ops-console/deals-workspace.jsx`).
 - `/ops/approvals` — Role- & country-scoped Parallel Approval Inbox with SLA deadlines and Approve / Request Changes / Reject actions (`src/components/ops-console/approvals-inbox.jsx`).
 - Configured via `public/config.json -> services.controlPlaneApi.baseUrl` with zero dependency on legacy `XT.OneDriveServices` or IIS Windows Auth.
+
+---
+
+## 6. Phase 4 Walkthrough — Enterprise Finance AR, Maker-Checker & Dunning
+
+### Key Financial & Lifecycle Guarantees Built
+1. **DB + Service Maker-Checker Enforcement**:
+   - Manual payments record `submitted_by_actor` (`admin:<uuid>` or `customer:<uuid>`).
+   - Both `BillingFinanceService.verify_manual_payment` AND PostgreSQL `CHECK (verified_by_admin_id IS NULL OR submitted_by_actor <> ('admin:' || verified_by_admin_id::text))` block an admin from verifying their own recorded payment (`403 MAKER_CHECKER_VIOLATION`).
+2. **Duplicate Wire Protection**: Partial unique index `uq_payments_active_txn_ref` guarantees no active/settled bank `transaction_ref` can ever be submitted twice (`409 DUPLICATE_TRANSACTION_REF`), while rejected typos free the reference for retry.
+3. **Short-Payments, Wire-Fee Tolerance & Auto-Provisioning**:
+   - Partial tranches move invoices to `PartiallyPaid` until balance hits zero.
+   - Key Accountant can accept <= 2% intermediary bank wire fees cleanly (`acceptWireFeeTolerance: true`).
+   - Settling an invoice linked to an accepted Immediate-Pay Enterprise Quote automatically provisions the Workspace via `WorkspaceProvisioningSaga` and marks the Deal `ClosedWon`.
+4. **Credit Notes, S3 Receipt Vault & ERP Export**:
+   - `POST /api/v1/console/invoices/{id}/receipt-upload-url` issues signed S3/MinIO upload URLs (`core/storage.py`).
+   - `POST /api/v1/ops/finance/invoices/{id}/credit-notes` issues immutable Credit Notes (`CN-...`).
+   - `POST /api/v1/ops/finance/erp-export` marks pending invoices `exported` and returns accrual-ready `servicePeriodStartUtc/EndUtc` records.
+5. **Stacked Renewals & Read-Only Grace Dunning**:
+   - `POST /api/v1/ops/subscriptions/dunning-sweep` transitions expired `Active` subscriptions to `GraceReadOnly` and immediately publishes a new **Ed25519 Capability Token with `read_only_mode: true`** over Outbox; once `grace_ends_utc` expires, transitions to `Suspended` (blocking DMS `tenant-resolve` with `403`).
+   - `POST /api/v1/ops/subscriptions/{id}/renew` stacks duration on `max(now, current_period_end_utc)` and restores full `Active` access.
+
+### New Phase 4 UIs
+- **`ews-registration-admin`**: `/ops/finance` (`src/components/ops-console/finance-console.jsx`)
+- **`EWS_Portal`**: `/console` → **Invoices** tab (`src/components/control-plane/customer-console.jsx`)

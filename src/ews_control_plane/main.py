@@ -22,6 +22,10 @@ from ews_control_plane.domains.approvals_compliance.router import (
     policies_router,
 )
 from ews_control_plane.domains.audit_governance.router import router as audit_router
+from ews_control_plane.domains.billing_finance.router import (
+    console_billing_router,
+    ops_finance_router,
+)
 from ews_control_plane.domains.catalog_cpq.deals_router import (
     console_quotes_router,
     enterprise_router,
@@ -59,6 +63,9 @@ from ews_control_plane.domains.subscriptions_entitlements.router import (
 )
 from ews_control_plane.domains.subscriptions_entitlements.router import (
     ops_router as entitlements_ops_router,
+)
+from ews_control_plane.domains.subscriptions_entitlements.router import (
+    ops_subs_router,
 )
 from ews_control_plane.domains.workspaces_fleet.router import (
     console_router as workspaces_console_router,
@@ -146,6 +153,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(org_console_router, prefix=prefix)
     app.include_router(console_sso_router, prefix=prefix)
     app.include_router(console_quotes_router, prefix=prefix)
+    app.include_router(console_billing_router, prefix=prefix)
     app.include_router(workspaces_console_router, prefix=prefix)
     app.include_router(entitlements_console_router, prefix=prefix)
     app.include_router(identity_ops_router, prefix=prefix)
@@ -154,6 +162,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(ops_deals_router, prefix=prefix)
     app.include_router(approvals_router, prefix=prefix)
     app.include_router(policies_router, prefix=prefix)
+    app.include_router(ops_finance_router, prefix=prefix)
+    app.include_router(ops_subs_router, prefix=prefix)
     app.include_router(workspaces_ops_router, prefix=prefix)
     app.include_router(entitlements_ops_router, prefix=prefix)
     app.include_router(outbox_router, prefix=prefix)

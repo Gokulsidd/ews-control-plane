@@ -89,6 +89,8 @@
   - *Where it lives*: `src/ews_control_plane/domains/onboarding_workflows/stripe_gateway.py`, `models.py`, `service.py`.
 - **Declarative Approval Policy Engine & Parallel Gate Join (Live in Phase 3)**: Safe JSON combinator engine (`always`, `all`, `any`, `discount_bps_gt`, `payment_terms_in`, `deployment_model_in`, `seats_gte`) spawning concurrent Compliance/Finance/Tech gates with 24h/48h SLA escalation timers and automatic `IssuedToBuyer` promotion once all gates pass.
   - *Where it lives*: `src/ews_control_plane/domains/approvals_compliance/`, `src/ews_control_plane/domains/catalog_cpq/deals_service.py`, `src/ews_control_plane/domains/onboarding_workflows/enterprise_q2c_workflow.py`.
+- **Enterprise AR Ledger, DB Maker-Checker, Presigned S3 Vault & Grace-Period Dunning (Live in Phase 4)**: Immutable Invoices, partial unique `transaction_ref`, PostgreSQL `CHECK` constraint enforcing Four-Eyes Maker-Checker, signed S3/MinIO receipt upload URLs (`core/storage.py`), Credit Notes, ERP batch export, stacked renewals, and `GraceReadOnly` Ed25519 capability pushes.
+  - *Where it lives*: `src/ews_control_plane/domains/billing_finance/`, `src/ews_control_plane/domains/subscriptions_entitlements/lifecycle_service.py`, `src/ews_control_plane/core/storage.py`.
 - **Hybrid RAG (`pgvector` + `tsvector` + RRF) & AI Gateway (Phase 5)**: Provider-agnostic LLM router with PII scrubbing powering the `EWS_Portal` Product/Pricing Chatbot and the Internal Ops Deal/KYC Copilot.
 
 ---

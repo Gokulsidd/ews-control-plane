@@ -19,6 +19,7 @@ from ews_control_plane.domains.approvals_compliance import (  # noqa: F401
     models as _approvals_models,
 )
 from ews_control_plane.domains.audit_governance import models as _audit_models  # noqa: F401
+from ews_control_plane.domains.billing_finance import models as _billing_models  # noqa: F401
 from ews_control_plane.domains.catalog_cpq import deals_models as _deals_models  # noqa: F401
 from ews_control_plane.domains.catalog_cpq import models as _catalog_models  # noqa: F401
 from ews_control_plane.domains.events_outbox import models as _outbox_models  # noqa: F401

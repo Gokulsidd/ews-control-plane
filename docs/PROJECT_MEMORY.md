@@ -1,0 +1,75 @@
+# Project Memory — `ews-control-plane`
+
+> **Living Memory Rule**: Always read this file at the start of a work session and update it at the end of every milestone.
+
+---
+
+## 1. Current Status
+
+- **Project Name**: `ews-control-plane` (Python package: `ews_control_plane`)
+- **Workspace Root**: `c:\Users\GOKUL\Desktop\registration\`
+  - `ews-control-plane/` — Clean-slate Python 3.12 Enterprise SaaS Control Plane (Active)
+  - `EWS_Portal/` — Next.js 16 Public Funnel + future Authenticated Customer Console (`/console`)
+  - `ews-registration-admin/` — Next.js 16 Internal Enterprise Ops & Revenue Console (to be rebuilt cleanly against OpenAPI in Phases 2–4)
+- **Active Phase**: **Phase 3 Complete — Ready for Phase 4 (Enterprise Finance AR Ledger, Maker-Checker Payment Reconciliation, S3 Receipts, Credit Notes & Subscription Dunning/Grace-Period Workflow)**
+- **Current Build Progress**: Phases 1–3 verified green (`13/13 pytest passed`, `0 ruff errors`, `48 OpenAPI 3.1 paths` exported, `EWS_Portal` `/signup`+`/console` with Quotes/POs, and fresh `ews-registration-admin` `/ops/deals`+`/ops/approvals` console).
+
+---
+
+## 2. Project Timeline & Major Milestones
+
+| Date | Milestone | Notes |
+| :--- | :--- | :--- |
+| 2026-12-23 | Legacy Frontend Audit | Audited `EWS_Portal` & `ews-registration-admin`. Identified 3 fragmented legacy APIs and 12 concrete bugs/mismatches. |
+| 2026-12-23 | Enterprise Architecture Pivot | Decided to discard the legacy monolithic registration prototype and design a clean-slate Enterprise SaaS Control Plane (Dual-Motion PLG + Enterprise Quote-to-Cash, Subscription & Entitlement-First, Temporal Durable Workflows, NATS JetStream, Multi-Workspace Orgs + Customer Console). |
+| 2026-12-23 | Living Docs & Repo Structure | Established `ews-control-plane/docs/` (`PROJECT_MEMORY.md`, `PERSONAL_NOTES.md`, `ARCHITECTURE_DECISIONS.md`, `TECH_STACK_GUIDE.md`, `ARCHITECTURE_BLUEPRINT.md`) and `AGENTS.md`. |
+| 2026-12-23 | Phase 1 Complete & Verified | Built Python 3.12 Modular Monolith (`core/`, `audit_governance`, `organizations`, `identity_access`, `catalog_cpq`), Docker Compose, Alembic `0001`, Enterprise Seeder, OpenAPI 3.1 export (24 paths), and automated verification suite (7/7 tests passing, 0 ruff errors). |
+| 2026-12-23 | Cross-App Naming Convention Backlog | Recorded `ADR-012` and backlog item to unify repository & domain naming across `ews-control-plane`, `EWS_Portal` (`ews-portal`), and `ews-registration-admin` (`ews-ops-console`). |
+| 2026-12-23 | Phase 2 Complete & Verified | Built `events_outbox` (NATS JetStream + Outbox Relay), `workspaces_fleet` (residency pinning, seat locks, `UnifiedDmsAdapter`/`XtOneDriveAdapter`/`MockDataPlaneAdapter`), `subscriptions_entitlements` (Ed25519 Capability JWTs, offline License Artifacts, DMS `tenant-resolve`), `onboarding_workflows` (PLG signup, 6-step Provisioning Saga with reverse-order compensations, Temporal worker, HMAC-verified Stripe webhooks), Alembic `0002`, and fresh conflict-free `EWS_Portal` `/signup` + `/console` modules (`10/10 pytest`, `0 ruff errors`, `35 OpenAPI paths`). |
+| 2026-12-23 | Phase 3 Complete & Verified | Built `approvals_compliance` (declarative JSON Policy Engine, parallel `compliance_kyc`/`finance_credit`/`tech_readiness` gates, Parallel Gate Join, 24h/48h SLA escalation sweep), `catalog_cpq` Deals + persisted Activities CRUD + versioned CPQ Quotes (`v1..vn`), Temporal `EnterpriseQ2CWorkflow`, Customer Console Quote Acceptance/PO auto-provisioning on approved Net-30/Trial terms, Alembic `0003`, `EWS_Portal` Quotes & POs tab, and fresh conflict-free Ops Console (`/ops/deals`, `/ops/approvals`) in `ews-registration-admin` (`13/13 pytest`, `0 ruff errors`, `48 OpenAPI paths`). |
+
+---
+
+## 3. Frontend Redesign Note (Approved Strategy)
+- The owner approved **clearing legacy prototype modules** inside `EWS_Portal` and `ews-registration-admin` and creating fresh, conflict-free modules driven directly by our FastAPI `docs/openapi.json` contract.
+- **Execution timing**: Keep Phase 1 focused on delivering a rock-solid, verified Backend Core + `docs/openapi.json`; begin clean frontend module replacement starting in **Phase 2** (`EWS_Portal` `/signup` + `/console`) and **Phase 3** (`ews-registration-admin` Enterprise Ops Console).
+
+---
+
+## 4. Schema & Migration Changelog
+
+| Migration | Date | Summary |
+| :--- | :--- | :--- |
+| `0001_phase1_core_foundation` | 2026-12-23 | PostgreSQL extensions (`citext`, `pg_trgm`, `vector`), `audit_logs` (hash-chained), `idempotency_records`, `organizations`, `org_domains`, `users`, `user_external_identities`, `org_identity_providers`, `admin_users`, `admin_roles`, `admin_role_permissions`, `admin_role_assignments`, `admin_region_scopes`, `plans`, `addons`, `price_book_entries`, `tax_rules`, `region_cells`. |
+| `0002_phase2_plg_workspaces` | 2026-12-23 | `workspaces`, `workspace_memberships` (partial unique active membership), `provisioning_step_logs`, `subscriptions`, `subscription_items`, `entitlement_snapshots` (versioned Ed25519 tokens), `license_artifacts` (on-prem/legacy XT), `outbox_events` (NATS JetStream), `webhook_events` (deduped Stripe/Razorpay). |
+| `0003_phase3_cpq_approvals` | 2026-12-23 | `deals`, `deal_activities` (persisted/editable KYC & commercial log), `quotes` (versioned CPQ quotes with PO & terms), `quote_line_items`, `approval_policies` (JSON rule conditions & SLA hours), `approval_gates` (parallel role-scoped gates with SLA deadlines). |
+
+---
+
+## 5. Known Gotchas & Engineering Notes
+
+- **Windows local Python**: Machine has Python `3.13.17`, Docker `29.9.3`, Git `2.46`. `uv` is not installed globally, so we use standard `python -m venv .venv` + `pip` cleanly.
+- **Dual-DB Test Strategy**: Production runs **PostgreSQL 16 (`pgvector`, `pg_trgm`, `citext`)** via `asyncpg`. Our SQLAlchemy models use PostgreSQL-native types where appropriate with clean dialect adaptation (`JSONB`/`JSON`, `UUID`, `CITEXT`/`String`) so fast unit/API tests can also run locally on `aiosqlite` without requiring Docker to be booted, while `testcontainers` runs full PostgreSQL integration tests in Docker/CI.
+- **Audit Hash Timestamp Normalization**: SQLite strips `tzinfo` on `DateTime(timezone=True)` readback, whereas PostgreSQL preserves UTC. `AuditService._compute_entry_hash` explicitly normalizes `created_utc` to UTC before hashing so chain verification is 100% identical across PostgreSQL and SQLite test runs.
+- **UTC Readback Helper (`ensure_utc`)**: Added `ews_control_plane.core.db.ensure_utc()` to normalize naive SQLite test timestamps consistently across entitlement TTL math and audit hash verification.
+- **Money Safety**: All monetary columns end in `_minor` and use integer `BIGINT` minor units (cents/paise/satang). Tax rates use basis points (`rate_bps`: `1800` = `18.00%`).
+
+---
+
+## 6. Backlog — Cross-Application Naming Convention Standardization
+- **Status**: Planned Backlog (apply progressively as we rebuild frontend surfaces in Phases 2–4 and finalize repo naming before launch).
+- **Goal**: Establish one consistent naming standard across backend and all frontend apps:
+  - **Repositories / Apps**: Standardize on lowercase kebab-case `ews-*` naming (`ews-control-plane`, `ews-portal` [currently `EWS_Portal`], `ews-ops-console` [currently `ews-registration-admin`]).
+  - **Canonical Domain Vocabulary (1:1 Backend ↔ Frontend)**: `Organization`, `OrgDomain`, `Workspace`, `WorkspaceMembership`, `RegionCell`, `Deal`, `Quote`, `ApprovalGate`, `Subscription`, `EntitlementSnapshot`, `Invoice`, `Payment`, `CreditNote`. Retire legacy prototype terms (`Registration`, `XT Company`, `LicenseToken` for SaaS).
+  - **Code & API Conventions**: `kebab-case` routes and component filenames, `camelCase` JSON payloads, `*Utc` ISO-8601 timestamps, `*Minor` integer currency fields, `UPPER_SNAKE_CASE` error codes (`SEAT_LIMIT_REACHED`, `RESIDENCY_ZONE_MISMATCH`), and shared OpenAPI-generated client types.
+
+## 7. Roadmap & Next Steps
+
+- [x] Architecture discovery & clean-slate enterprise blueprint
+- [x] Living documentation suite inside `ews-control-plane/docs/`
+- [x] **Phase 1**: Core foundation, Identity/RBAC, Orgs & Domain Verification, Catalog/Tax Engine, Hash-Chained Audit, Alembic `0001`, Seed, OpenAPI export (`docs/openapi.json`), Tests (`7/7` green)
+- [x] **Phase 2**: PLG Self-Serve Motion, Temporal `WorkspaceProvisioningSaga` (with reverse-order rollback), Stripe Billing & HMAC webhooks, Outbox → NATS JetStream relay, Ed25519 Capability Tokens & DMS `tenant-resolve`, Alembic `0002`, and fresh `EWS_Portal` `/signup` + `/console` (`10/10` tests green)
+- [x] **Phase 3**: Enterprise Quote-to-Cash (CPQ), Versioned Quotes, Policy-Driven Parallel Approval Gates + SLA Escalation Sweep, Temporal `EnterpriseQ2CWorkflow`, Alembic `0003`, `EWS_Portal` Quotes & POs tab, and fresh Ops Console (`/ops/deals`, `/ops/approvals`) (`13/13` tests green)
+- [ ] **Phase 4**: Enterprise Finance Ledger, Maker-Checker Payment Reconciliation, S3 Receipts, Credit Notes, Subscription Dunning/Grace-Period Workflow
+- [ ] **Phase 5**: SAML 2.0 / OIDC Self-Config, SCIM 2.0, AI Gateway + `pgvector` Hybrid-RAG Portal Chatbot + Enterprise Ops Copilot
+- [ ] **Phase 6**: DSAR Governance Workflow, Fleet Ops, OTel Dashboards, Load Tests & Production Cutover

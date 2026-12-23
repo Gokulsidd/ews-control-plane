@@ -1001,6 +1001,99 @@
         "title": "DomainVerifyRequest",
         "type": "object"
       },
+      "DsarCreateRequest": {
+        "properties": {
+          "reason": {
+            "default": "User privacy request",
+            "title": "Reason",
+            "type": "string"
+          },
+          "requestType": {
+            "enum": [
+              "export",
+              "erasure"
+            ],
+            "title": "Requesttype",
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "title": "Userid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "requestType"
+        ],
+        "title": "DsarCreateRequest",
+        "type": "object"
+      },
+      "DsarResponse": {
+        "properties": {
+          "completedUtc": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completedutc"
+          },
+          "createdUtc": {
+            "format": "date-time",
+            "title": "Createdutc",
+            "type": "string"
+          },
+          "exportPayloadJsonb": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exportpayloadjsonb"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "requestType": {
+            "title": "Requesttype",
+            "type": "string"
+          },
+          "requestedByActor": {
+            "title": "Requestedbyactor",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "userId": {
+            "format": "uuid",
+            "title": "Userid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "requestType",
+          "status",
+          "requestedByActor",
+          "createdUtc"
+        ],
+        "title": "DsarResponse",
+        "type": "object"
+      },
       "EnterpriseIntakeRequest": {
         "properties": {
           "buyerMessage": {
@@ -1714,6 +1807,56 @@
         "title": "InvoiceResponse",
         "type": "object"
       },
+      "KbDocumentIngestRequest": {
+        "properties": {
+          "body": {
+            "maxLength": 20000,
+            "minLength": 10,
+            "title": "Body",
+            "type": "string"
+          },
+          "domain": {
+            "default": "product",
+            "enum": [
+              "product",
+              "plans",
+              "onboarding",
+              "faq",
+              "legal"
+            ],
+            "title": "Domain",
+            "type": "string"
+          },
+          "locale": {
+            "default": "en",
+            "enum": [
+              "en",
+              "th"
+            ],
+            "title": "Locale",
+            "type": "string"
+          },
+          "slug": {
+            "maxLength": 128,
+            "minLength": 3,
+            "title": "Slug",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 255,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "body"
+        ],
+        "title": "KbDocumentIngestRequest",
+        "type": "object"
+      },
       "ManualPaymentSubmitRequest": {
         "properties": {
           "claimedAmountMinor": {
@@ -1829,6 +1972,66 @@
           "fullName"
         ],
         "title": "MemberAddRequest",
+        "type": "object"
+      },
+      "OpsCopilotAssessmentResponse": {
+        "properties": {
+          "assessmentType": {
+            "title": "Assessmenttype",
+            "type": "string"
+          },
+          "createdUtc": {
+            "format": "date-time",
+            "title": "Createdutc",
+            "type": "string"
+          },
+          "dealId": {
+            "format": "uuid",
+            "title": "Dealid",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "outputText": {
+            "title": "Outputtext",
+            "type": "string"
+          },
+          "promptVersion": {
+            "title": "Promptversion",
+            "type": "string"
+          },
+          "riskLevel": {
+            "title": "Risklevel",
+            "type": "string"
+          },
+          "signalsJsonb": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Signalsjsonb",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "dealId",
+          "assessmentType",
+          "riskLevel",
+          "signalsJsonb",
+          "outputText",
+          "model",
+          "promptVersion",
+          "createdUtc"
+        ],
+        "title": "OpsCopilotAssessmentResponse",
         "type": "object"
       },
       "OpsMeResponse": {
@@ -3145,6 +3348,240 @@
         "title": "PlgSignupResponse",
         "type": "object"
       },
+      "PortalChatRequest": {
+        "properties": {
+          "conversationId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversationid"
+          },
+          "currencyCode": {
+            "default": "USD",
+            "enum": [
+              "USD",
+              "INR",
+              "THB"
+            ],
+            "title": "Currencycode",
+            "type": "string"
+          },
+          "locale": {
+            "default": "en",
+            "enum": [
+              "en",
+              "th"
+            ],
+            "title": "Locale",
+            "type": "string"
+          },
+          "message": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "routeContext": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "/",
+            "title": "Routecontext"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "title": "PortalChatRequest",
+        "type": "object"
+      },
+      "PortalChatResponse": {
+        "properties": {
+          "citations": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "conversationId": {
+            "format": "uuid",
+            "title": "Conversationid",
+            "type": "string"
+          },
+          "ctaActions": {
+            "items": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "title": "Ctaactions",
+            "type": "array"
+          },
+          "messageId": {
+            "format": "uuid",
+            "title": "Messageid",
+            "type": "string"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "redactedPiiTypes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Redactedpiitypes",
+            "type": "array"
+          },
+          "reply": {
+            "title": "Reply",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversationId",
+          "messageId",
+          "reply",
+          "citations",
+          "ctaActions",
+          "redactedPiiTypes",
+          "provider",
+          "model"
+        ],
+        "title": "PortalChatResponse",
+        "type": "object"
+      },
+      "PortalEscalateRequest": {
+        "properties": {
+          "conversationId": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conversationid"
+          },
+          "countryCode": {
+            "default": "US",
+            "maxLength": 2,
+            "minLength": 2,
+            "title": "Countrycode",
+            "type": "string"
+          },
+          "leadCompany": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Leadcompany"
+          },
+          "leadEmail": {
+            "format": "email",
+            "title": "Leademail",
+            "type": "string"
+          },
+          "leadName": {
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Leadname",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "minLength": 5,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadName",
+          "leadEmail",
+          "summary"
+        ],
+        "title": "PortalEscalateRequest",
+        "type": "object"
+      },
+      "PortalEscalateResponse": {
+        "properties": {
+          "countryCode": {
+            "title": "Countrycode",
+            "type": "string"
+          },
+          "createdUtc": {
+            "format": "date-time",
+            "title": "Createdutc",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "countryCode",
+          "createdUtc"
+        ],
+        "title": "PortalEscalateResponse",
+        "type": "object"
+      },
+      "PortalFeedbackRequest": {
+        "properties": {
+          "messageId": {
+            "format": "uuid",
+            "title": "Messageid",
+            "type": "string"
+          },
+          "score": {
+            "enum": [
+              -1,
+              1
+            ],
+            "title": "Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "messageId",
+          "score"
+        ],
+        "title": "PortalFeedbackRequest",
+        "type": "object"
+      },
       "PriceEntryResponse": {
         "properties": {
           "billingInterval": {
@@ -3857,6 +4294,84 @@
         "title": "RoleSummaryResponse",
         "type": "object"
       },
+      "ScimTokenCreateResponse": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "isActive": {
+            "title": "Isactive",
+            "type": "boolean"
+          },
+          "rawToken": {
+            "title": "Rawtoken",
+            "type": "string"
+          },
+          "tokenPrefix": {
+            "title": "Tokenprefix",
+            "type": "string"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "title": "Workspaceid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "tokenPrefix",
+          "rawToken",
+          "isActive"
+        ],
+        "title": "ScimTokenCreateResponse",
+        "type": "object"
+      },
+      "ScimTokenSummaryResponse": {
+        "properties": {
+          "createdUtc": {
+            "title": "Createdutc"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "isActive": {
+            "title": "Isactive",
+            "type": "boolean"
+          },
+          "lastSyncUtc": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastsyncutc"
+          },
+          "tokenPrefix": {
+            "title": "Tokenprefix",
+            "type": "string"
+          },
+          "workspaceId": {
+            "format": "uuid",
+            "title": "Workspaceid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "workspaceId",
+          "tokenPrefix",
+          "isActive",
+          "createdUtc"
+        ],
+        "title": "ScimTokenSummaryResponse",
+        "type": "object"
+      },
       "StaffUserCreateRequest": {
         "properties": {
           "countryScopes": {
@@ -4555,6 +5070,337 @@
         "summary": "Entitlement Jwks",
         "tags": [
           "System \u2014 Health & Discovery"
+        ]
+      }
+    },
+    "/api/v1/ai/ops/deals/{deal_id}/draft-reply": {
+      "post": {
+        "operationId": "draft_buyer_reply_api_v1_ai_ops_deals__deal_id__draft_reply_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Deal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "enum": [
+                "en",
+                "th"
+              ],
+              "title": "Locale",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsCopilotAssessmentResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Draft Buyer Reply",
+        "tags": [
+          "AI \u2014 Enterprise Ops Copilot"
+        ]
+      }
+    },
+    "/api/v1/ai/ops/deals/{deal_id}/risk-assessment": {
+      "post": {
+        "operationId": "run_deal_risk_assessment_api_v1_ai_ops_deals__deal_id__risk_assessment_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Deal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsCopilotAssessmentResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Run Deal Risk Assessment",
+        "tags": [
+          "AI \u2014 Enterprise Ops Copilot"
+        ]
+      }
+    },
+    "/api/v1/ai/ops/deals/{deal_id}/summarize-activities": {
+      "post": {
+        "operationId": "summarize_deal_activities_api_v1_ai_ops_deals__deal_id__summarize_activities_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Deal Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpsCopilotAssessmentResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Summarize Deal Activities",
+        "tags": [
+          "AI \u2014 Enterprise Ops Copilot"
+        ]
+      }
+    },
+    "/api/v1/ai/ops/kb/ingest": {
+      "post": {
+        "operationId": "ingest_kb_document_api_v1_ai_ops_kb_ingest_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KbDocumentIngestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Ingest Kb Document Api V1 Ai Ops Kb Ingest Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ingest Kb Document",
+        "tags": [
+          "AI \u2014 Enterprise Ops Copilot"
+        ]
+      }
+    },
+    "/api/v1/ai/portal/chat": {
+      "post": {
+        "operationId": "portal_chat_api_v1_ai_portal_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalChatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalChatResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Portal Chat",
+        "tags": [
+          "AI \u2014 Portal Hybrid-RAG Chatbot"
+        ]
+      }
+    },
+    "/api/v1/ai/portal/escalate": {
+      "post": {
+        "operationId": "portal_escalate_api_v1_ai_portal_escalate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalEscalateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalEscalateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Portal Escalate",
+        "tags": [
+          "AI \u2014 Portal Hybrid-RAG Chatbot"
+        ]
+      }
+    },
+    "/api/v1/ai/portal/feedback": {
+      "post": {
+        "operationId": "portal_feedback_api_v1_ai_portal_feedback_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalFeedbackRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Portal Feedback Api V1 Ai Portal Feedback Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Portal Feedback",
+        "tags": [
+          "AI \u2014 Portal Hybrid-RAG Chatbot"
         ]
       }
     },
@@ -5701,6 +6547,104 @@
         ]
       }
     },
+    "/api/v1/console/workspaces/{workspace_id}/scim-tokens": {
+      "get": {
+        "operationId": "list_workspace_scim_tokens_api_v1_console_workspaces__workspace_id__scim_tokens_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ScimTokenSummaryResponse"
+                  },
+                  "title": "Response List Workspace Scim Tokens Api V1 Console Workspaces  Workspace Id  Scim Tokens Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Workspace Scim Tokens",
+        "tags": [
+          "Customer Console \u2014 SCIM 2.0"
+        ]
+      },
+      "post": {
+        "operationId": "create_workspace_scim_token_api_v1_console_workspaces__workspace_id__scim_tokens_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Workspace Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScimTokenCreateResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Create Workspace Scim Token",
+        "tags": [
+          "Customer Console \u2014 SCIM 2.0"
+        ]
+      }
+    },
     "/api/v1/dp/auth/tenant-resolve": {
       "post": {
         "operationId": "resolve_dms_tenant_api_v1_dp_auth_tenant_resolve_post",
@@ -6774,6 +7718,80 @@
         "summary": "Issue Invoice From Quote",
         "tags": [
           "Ops \u2014 Finance & Maker-Checker"
+        ]
+      }
+    },
+    "/api/v1/ops/governance/dsar": {
+      "get": {
+        "operationId": "list_dsar_requests_api_v1_ops_governance_dsar_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DsarResponse"
+                  },
+                  "title": "Response List Dsar Requests Api V1 Ops Governance Dsar Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Dsar Requests",
+        "tags": [
+          "Ops \u2014 Compliance & DSAR"
+        ]
+      },
+      "post": {
+        "operationId": "execute_dsar_request_api_v1_ops_governance_dsar_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DsarCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DsarResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Execute Dsar Request",
+        "tags": [
+          "Ops \u2014 Compliance & DSAR"
         ]
       }
     },
@@ -7942,6 +8960,172 @@
         "summary": "Health Ready",
         "tags": [
           "System \u2014 Health & Discovery"
+        ]
+      }
+    },
+    "/scim/v2/Users": {
+      "get": {
+        "operationId": "scim_list_users_scim_v2_Users_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "filter",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filter"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Scim List Users Scim V2 Users Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Scim List Users",
+        "tags": [
+          "SCIM 2.0 \u2014 Directory Provisioning"
+        ]
+      },
+      "post": {
+        "operationId": "scim_create_user_scim_v2_Users_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Scim Create User Scim V2 Users Post",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Scim Create User",
+        "tags": [
+          "SCIM 2.0 \u2014 Directory Provisioning"
+        ]
+      }
+    },
+    "/scim/v2/Users/{user_id}": {
+      "patch": {
+        "operationId": "scim_patch_user_scim_v2_Users__user_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "additionalProperties": true,
+                "title": "Payload",
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Scim Patch User Scim V2 Users  User Id  Patch",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Scim Patch User",
+        "tags": [
+          "SCIM 2.0 \u2014 Directory Provisioning"
         ]
       }
     }

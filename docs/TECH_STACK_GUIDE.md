@@ -91,7 +91,9 @@
   - *Where it lives*: `src/ews_control_plane/domains/approvals_compliance/`, `src/ews_control_plane/domains/catalog_cpq/deals_service.py`, `src/ews_control_plane/domains/onboarding_workflows/enterprise_q2c_workflow.py`.
 - **Enterprise AR Ledger, DB Maker-Checker, Presigned S3 Vault & Grace-Period Dunning (Live in Phase 4)**: Immutable Invoices, partial unique `transaction_ref`, PostgreSQL `CHECK` constraint enforcing Four-Eyes Maker-Checker, signed S3/MinIO receipt upload URLs (`core/storage.py`), Credit Notes, ERP batch export, stacked renewals, and `GraceReadOnly` Ed25519 capability pushes.
   - *Where it lives*: `src/ews_control_plane/domains/billing_finance/`, `src/ews_control_plane/domains/subscriptions_entitlements/lifecycle_service.py`, `src/ews_control_plane/core/storage.py`.
-- **Hybrid RAG (`pgvector` + `tsvector` + RRF) & AI Gateway (Phase 5)**: Provider-agnostic LLM router with PII scrubbing powering the `EWS_Portal` Product/Pricing Chatbot and the Internal Ops Deal/KYC Copilot.
+- **Hybrid RAG (`pgvector` + `tsvector` + RRF) & AI Gateway (Live in Phase 5)**: Provider-agnostic LLM router (`local_grounded`, `openai`, `azure_openai`, `gemini`) with deterministic pre-LLM PII scrubbing (`pii_scrubber.py`), Reciprocal Rank Fusion over KB chunks, live Catalog pricing grounding, and HITL Enterprise Ops Copilot.
+  - *Where it lives*: `src/ews_control_plane/domains/ai_platform/`.
+- **SCIM 2.0 (RFC 7644) & DSAR Compliance Governance (Live in Phases 5–6)**: Per-workspace hashed SCIM bearer tokens driving automated seat-locked user provisioning/offboarding (`/scim/v2/Users`), plus GDPR/DPDP/PDPA data portability export & cascading PII erasure (`audit_governance/dsar.py`) and Kubernetes production manifests (`deploy/k8s/control-plane.yaml`).
 
 ---
 

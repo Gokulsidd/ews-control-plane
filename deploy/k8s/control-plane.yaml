@@ -1,0 +1,142 @@
+# Kubernetes Production Deployment Topology for EWS Enterprise Control Plane
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ews-control-plane-api
+  labels:
+    app: ews-control-plane-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ews-control-plane-api
+  template:
+    metadata:
+      labels:
+        app: ews-control-plane-api
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: api
+          image: ghcr.io/gokulsidd/ews-control-plane:latest
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: ews-control-plane-secrets
+          env:
+            - name: APP_ENV
+              value: "production"
+            - name: AUTH_ALLOW_DEV_TOKENS
+              value: "false"
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health/live
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1000m"
+              memory: "1Gi"
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: ews-control-plane-api-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: ews-control-plane-api
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ews-control-plane-outbox-relay
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ews-control-plane-outbox-relay
+  template:
+    metadata:
+      labels:
+        app: ews-control-plane-outbox-relay
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: outbox-relay
+          image: ghcr.io/gokulsidd/ews-control-plane:latest
+          command: ["python", "-m", "ews_control_plane.outbox_relay"]
+          envFrom:
+            - secretRef:
+                name: ews-control-plane-secrets
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ews-control-plane-temporal-worker
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ews-control-plane-temporal-worker
+  template:
+    metadata:
+      labels:
+        app: ews-control-plane-temporal-worker
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: temporal-worker
+          image: ghcr.io/gokulsidd/ews-control-plane:latest
+          command: ["python", "-m", "ews_control_plane.temporal_worker"]
+          envFrom:
+            - secretRef:
+                name: ews-control-plane-secrets
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ews-control-plane-migrate
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: alembic-upgrade
+          image: ghcr.io/gokulsidd/ews-control-plane:latest
+          command: ["alembic", "upgrade", "head"]
+          envFrom:
+            - secretRef:
+                name: ews-control-plane-secrets

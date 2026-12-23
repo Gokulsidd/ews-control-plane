@@ -75,6 +75,12 @@ class Settings(BaseSettings):
     stripe_webhook_secret: str = "whsec_dev_ews_control_plane_test_secret"  # noqa: S105
     portal_base_url: str = "http://localhost:3000/EWS_Portal"
 
+    # AI Platform Gateway (Phase 5)
+    ai_provider: Literal["local_grounded", "openai", "azure_openai", "gemini"] = "local_grounded"
+    ai_model: str = "gpt-4o-mini"
+    ai_api_key: str = ""
+    ai_api_base_url: str = ""
+
     @model_validator(mode="after")
     def _validate_production_guardrails(self) -> Settings:
         if self.app_env == "production":

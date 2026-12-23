@@ -17,11 +17,20 @@ from ews_control_plane.core.errors import register_exception_handlers
 from ews_control_plane.core.observability import RequestContextMiddleware, configure_logging
 from ews_control_plane.core.redis_client import get_ephemeral_store
 from ews_control_plane.core.security import get_ed25519_manager
+from ews_control_plane.domains.ai_platform.router import (
+    ops_ai_router,
+    portal_ai_router,
+)
 from ews_control_plane.domains.approvals_compliance.router import (
     approvals_router,
     policies_router,
 )
-from ews_control_plane.domains.audit_governance.router import router as audit_router
+from ews_control_plane.domains.audit_governance.router import (
+    governance_router,
+)
+from ews_control_plane.domains.audit_governance.router import (
+    router as audit_router,
+)
 from ews_control_plane.domains.billing_finance.router import (
     console_billing_router,
     ops_finance_router,
@@ -44,6 +53,10 @@ from ews_control_plane.domains.identity_access.router import (
 )
 from ews_control_plane.domains.identity_access.router import (
     ops_router as identity_ops_router,
+)
+from ews_control_plane.domains.identity_access.scim_router import (
+    console_scim_router,
+    scim_v2_router,
 )
 from ews_control_plane.domains.onboarding_workflows.router import (
     plg_router,
@@ -152,6 +165,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(dp_auth_router, prefix=prefix)
     app.include_router(org_console_router, prefix=prefix)
     app.include_router(console_sso_router, prefix=prefix)
+    app.include_router(console_scim_router, prefix=prefix)
     app.include_router(console_quotes_router, prefix=prefix)
     app.include_router(console_billing_router, prefix=prefix)
     app.include_router(workspaces_console_router, prefix=prefix)
@@ -168,6 +182,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(entitlements_ops_router, prefix=prefix)
     app.include_router(outbox_router, prefix=prefix)
     app.include_router(audit_router, prefix=prefix)
+    app.include_router(governance_router, prefix=prefix)
+    app.include_router(portal_ai_router, prefix=prefix)
+    app.include_router(ops_ai_router, prefix=prefix)
+
+    # RFC 7644 SCIM 2.0 root surface (/scim/v2/Users)
+    app.include_router(scim_v2_router)
 
     return app
 

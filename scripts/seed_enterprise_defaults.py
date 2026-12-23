@@ -9,6 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ews_control_plane.core.db import get_db_manager
 from ews_control_plane.core.ids import new_uuid7
+from ews_control_plane.domains.ai_platform.schemas import KbDocumentIngestRequest
+from ews_control_plane.domains.ai_platform.service import AiPlatformService
 from ews_control_plane.domains.approvals_compliance.models import ApprovalPolicy
 from ews_control_plane.domains.catalog_cpq.models import (
     Addon,
@@ -462,6 +464,41 @@ async def seed_all(session: AsyncSession) -> None:
                     is_active=True,
                 )
             )
+
+    # 9. Seed Verified EWS Knowledge Base for Portal Hybrid-RAG Chatbot
+    kb_docs = [
+        KbDocumentIngestRequest(
+            slug="ews-product-overview",
+            domain="product",
+            locale="en",
+            title="XecTec EWS Platform Overview",
+            body=(
+                "XecTec Enterprise Workspace Suite (EWS) is a multi-region Document Management "
+                "System offering OCR full-text search, AI document classification, Document Chat, "
+                "LMS connectors, and residency-pinned workspaces in India (DPDP), Thailand (PDPA), "
+                "Singapore (PDPA), Europe (GDPR), and the US.\n\n"
+                "Self-serve teams can launch a Free or Bronze workspace instantly via /signup, "
+                "while Enterprise organizations can request custom Gold/Dedicated quotes with "
+                "Purchase Orders, Net-30/60 terms, SAML 2.0 SSO, and SCIM 2.0 directory sync."
+            ),
+        ),
+        KbDocumentIngestRequest(
+            slug="ews-security-residency",
+            domain="faq",
+            locale="en",
+            title="Security, SSO, SCIM & Data Residency",
+            body=(
+                "Every EWS workspace is permanently pinned to its chosen legal residency zone "
+                "(IN-DPDP, TH-PDPA, EU-GDPR, SG-PDPA, or US). Workspaces verify entitlements "
+                "offline via Ed25519 capability tokens so active users never depend synchronously "
+                "on Control Plane uptime.\n\n"
+                "Enterprise plans support Microsoft Entra ID, Google Workspace, and Okta SAML 2.0 "
+                "SSO alongside real-time SCIM 2.0 automated user provisioning and deprovisioning."
+            ),
+        ),
+    ]
+    for doc_req in kb_docs:
+        await AiPlatformService.ingest_kb_document(session, doc_req)
 
     await session.commit()
 

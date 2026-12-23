@@ -15,15 +15,18 @@ from ews_control_plane.core.db import Base
 
 # Import all domain models so Base.metadata registers every table cleanly.
 from ews_control_plane.core import idempotency as _idempotency  # noqa: F401
+from ews_control_plane.domains.ai_platform import models as _ai_models  # noqa: F401
 from ews_control_plane.domains.approvals_compliance import (  # noqa: F401
     models as _approvals_models,
 )
+from ews_control_plane.domains.audit_governance import dsar as _dsar_models  # noqa: F401
 from ews_control_plane.domains.audit_governance import models as _audit_models  # noqa: F401
 from ews_control_plane.domains.billing_finance import models as _billing_models  # noqa: F401
 from ews_control_plane.domains.catalog_cpq import deals_models as _deals_models  # noqa: F401
 from ews_control_plane.domains.catalog_cpq import models as _catalog_models  # noqa: F401
 from ews_control_plane.domains.events_outbox import models as _outbox_models  # noqa: F401
 from ews_control_plane.domains.identity_access import models as _identity_models  # noqa: F401
+from ews_control_plane.domains.identity_access import scim_models as _scim_models  # noqa: F401
 from ews_control_plane.domains.onboarding_workflows import models as _wf_models  # noqa: F401
 from ews_control_plane.domains.organizations import models as _org_models  # noqa: F401
 from ews_control_plane.domains.subscriptions_entitlements import (  # noqa: F401

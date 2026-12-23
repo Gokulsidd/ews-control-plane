@@ -161,3 +161,21 @@ python -m ews_control_plane.temporal_worker
 ### New Phase 4 UIs
 - **`ews-registration-admin`**: `/ops/finance` (`src/components/ops-console/finance-console.jsx`)
 - **`EWS_Portal`**: `/console` → **Invoices** tab (`src/components/control-plane/customer-console.jsx`)
+
+---
+
+## 7. Phases 5 & 6 Walkthrough — SCIM 2.0, AI Platform, DSAR & Production Cutover
+
+### SCIM 2.0 (`/scim/v2/Users`)
+- Customers generate a workspace-scoped SCIM Bearer token in `/console` → **Domains & Enterprise SSO** (stored only as a SHA-256 hash in `scim_directories`).
+- Entra ID / Okta calls `POST /scim/v2/Users` (enforces `SELECT ... FOR UPDATE` seat caps) and `PATCH /scim/v2/Users/{id}` (`active: false` instantly offboards the user, frees their seat, and publishes `ews.v1.memberships.<cell>.deactivated` to NATS Outbox).
+
+### AI Platform (`domains/ai_platform/`)
+- **Pre-LLM PII Scrubber (`pii_scrubber.py`)**: Redacts emails, phones, JWTs, license keys, SCIM tokens, GSTINs, and UTR bank references *before* saving messages or calling OpenAI/Azure OpenAI/Gemini.
+- **Portal Floating Chatbot (`FloatingAiChatbot`)**: Hybrid retrieval (vector cosine + lexical BM25 fused via **RRF**) + live Catalog pricing tool (never hallucinates prices!) + strict allowlist of internal navigation CTAs + Sales escalation + CSAT thumbs up/down.
+- **Enterprise Ops Copilot (`/ops/deals`)**: Human-In-The-Loop **KYC Risk Scan** (flags disposable emails, missing tax ID, dedicated cloud, high seat volume), **Activity Summarizer**, and **Stage-Grounded Buyer Reply Drafter** (never claims sign-in is live before `ClosedWon`).
+
+### DSAR Governance & Production Ops
+- `POST /api/v1/ops/governance/dsar` runs GDPR/DPDP/PDPA data portability **exports** and cascading PII **erasures** (anonymizing personal fields and freeing seats while keeping the hash-chained audit ledger 100% cryptographically valid!).
+- Complete Ops Console surfaces in `ews-registration-admin`: `/ops/deals`, `/ops/approvals`, `/ops/finance`, `/ops/fleet`, and `/ops/settings`.
+- Kubernetes manifests live at `deploy/k8s/control-plane.yaml`; step-by-step launch checklist lives at `docs/PRODUCTION_RUNBOOK.md`.
